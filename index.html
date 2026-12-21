@@ -139,6 +139,54 @@ var TYPES={
   steps:["외울 내용을 이야기의 장면으로 만들어요.","그 이야기를 친구와 한 장면씩 번갈아 소리 내어 말해요.","친구가 장면에 맞는 문제를 내고, 내가 이야기를 떠올리며 답해요."],
   ex:"예) 영어 시험: 외울 단어 5개를 넣어 짧은 이야기를 만들고, 친구와 번갈아 읽으며 단어 뜻 퀴즈를 내고 맞히기"}
 };
+
+var PRE_Q=[
+ ["평소 공부할 때 주로 어떤 방법을 사용하나요?",["반복해서 읽기","손으로 직접 쓰기","소리 내어 읽기","그림이나 도표 활용하기","기타"]],
+ ["공부하거나 암기할 때 가장 어려운 점은 무엇인가요?",["공부한 내용이 잘 기억나지 않는다","암기하는 데 시간이 오래 걸린다","자신에게 맞는 공부 방법을 모르겠다","집중력이 부족하다","기타"]],
+ ["두문자 암기법, 청킹과 같은 암기 방법을 알고 있나요?",["알고 있으며 사용해 본 적이 있다","들어본 적은 있지만 사용해 본 적은 없다","전혀 들어본 적이 없다"]],
+ ["자신에게 맞는 학습 방법을 알고 있다고 생각하나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
+ ["학습 성향에 맞는 암기 방법을 추천받으면 도움이 될까요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]]
+];
+var POST_Q=[
+ ["학습자 유형을 파악하는 것이 유익했나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
+ ["테스트 결과가 평소 학습 습관과 일치하나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
+ ["추천된 암기 방법이 공부에 도움이 될 것 같나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
+ ["앞으로 추천받은 암기 방법을 활용할 의향이 있나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]]
+];
+var preAnswers=[], postAnswers=[], postFeedback="", finalType="";
+function renderSurvey(title,desc,questions,answers,prefix){
+ var h='<section class="hero"><div class="eyebrow">STUDY FINDER SURVEY</div><h1>'+title+'</h1><p class="lead">'+desc+'</p></section><section class="card">';
+ questions.forEach(function(q,i){
+  h+='<div style="margin:18px 0"><h2 class="q" style="font-size:1.12rem">'+(i+1)+'. '+q[0]+'</h2>';
+  q[1].forEach(function(v,j){h+='<label class="opt'+(answers[i]===j?' on':'')+'"><input type="radio" name="'+prefix+i+'" value="'+j+'"'+(answers[i]===j?' checked':'')+'>'+v+'</label>'});
+  h+='</div>';
+ });
+ return h+'</section>';
+}
+function preSurvey(){
+ function draw(){
+  app.innerHTML=renderSurvey("테스트 전 설문","평소 공부 습관과 암기 방법에 대한 생각을 알아보는 설문이에요.",PRE_Q,preAnswers,"pre")+'<button class="btn block" id="preNext">설문 제출하고 테스트 시작하기 →</button>';
+  PRE_Q.forEach(function(q,i){app.querySelectorAll('input[name="pre'+i+'"]').forEach(function(el){el.onchange=function(){preAnswers[i]=+this.value;draw()}})});
+  document.getElementById("preNext").onclick=function(){if(preAnswers.length!==PRE_Q.length||preAnswers.some(function(v){return v===undefined})){alert("모든 질문에 답해 주세요.");return}cur=0;ask();window.scrollTo(0,0)};
+ }
+ draw();
+}
+function postSurvey(){
+ function draw(){
+  app.innerHTML=renderSurvey("테스트 후 설문","테스트 결과와 추천된 암기 방법에 대한 생각을 알려 주세요.",POST_Q,postAnswers,"post")+
+  '<section class="card"><h2 class="q" style="font-size:1.12rem">5. 새롭게 알게 된 점이나 느낀 점을 자유롭게 작성해 주세요.</h2><textarea id="postFeedback" rows="4" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:var(--card);color:var(--ink)" placeholder="자유롭게 작성해 주세요.">'+esc(postFeedback)+'</textarea></section><button class="btn block" id="submitSurvey">설문 제출 완료</button>';
+  document.getElementById("postFeedback").oninput=function(){postFeedback=this.value};
+  POST_Q.forEach(function(q,i){app.querySelectorAll('input[name="post'+i+'"]').forEach(function(el){el.onchange=function(){postAnswers[i]=+this.value;draw()}})});
+  document.getElementById("submitSurvey").onclick=function(){
+   if(postAnswers.length!==POST_Q.length||postAnswers.some(function(v){return v===undefined})){alert("모든 질문에 답해 주세요.");return}
+   saveResult(finalType);
+   app.innerHTML='<section class="hero"><div class="eyebrow">THANK YOU</div><h1>응답이 완료됐어요!</h1><p class="lead">설문에 참여해 줘서 고마워요.</p></section><section class="card"><p class="sub" id="saveStatus">응답을 전송하고 있어요.</p><button class="btn ghost block" id="home">처음으로</button></section>';
+   document.getElementById("home").onclick=start;window.scrollTo(0,0);
+  };
+ }
+ draw();
+}
+
 var Q=[
  ["새로운 것을 배울 때 나는…",["일단 직접 해 보면서 느껴 본다","다른 사람이 하는 걸 보면서 곰곰이 생각한다","왜 그런지 원리와 규칙부터 알고 싶다","배운 걸 바로 써 먹어 보고 싶다"]],
  ["수업 시간에 가장 재미있는 활동은?",["실험하기, 만들기 같은 체험","친구들과 의견을 나누는 토론","선생님 설명을 듣고 정리하기","문제를 풀면서 적용해 보기"]],
@@ -162,6 +210,9 @@ function saveResult(typeName){
 
   var body = new URLSearchParams();
   body.append("type", typeName);
+  PRE_Q.forEach(function(q,i){body.append("pre_q"+(i+1),q[1][preAnswers[i]]||"")});
+  POST_Q.forEach(function(q,i){body.append("post_q"+(i+1),q[1][postAnswers[i]]||"")});
+  body.append("post_feedback",postFeedback);
 
   fetch(SAVE_ENDPOINT, {
     method: "POST",
@@ -231,7 +282,7 @@ function start(){
   '<div class="step"><b>③ 결과 확인하기</b><span>유형과 암기법 안내</span></div></div>'+
   '<button class="btn" id="go">설문 시작하기 →</button></section>'+
   '<p class="note">콜브(Kolb)의 경험학습 이론을 바탕으로 만든 간단한 검사예요. 정식 진단이 아니라 공부 방법을 찾는 데 참고하는 용도예요.</p>';
-  document.getElementById("go").onclick=function(){ans=[];cur=0;resultSent=false;order=Q.map(function(){return shuffle([0,1,2,3])});ask();window.scrollTo(0,0)};
+  document.getElementById("go").onclick=function(){ans=[];preAnswers=[];postAnswers=[];postFeedback="";cur=0;resultSent=false;order=Q.map(function(){return shuffle([0,1,2,3])});preSurvey();window.scrollTo(0,0)};
 }
 function ask(){
   var q=Q[cur], o=order[cur];
@@ -251,6 +302,7 @@ function result(){
   var key = x<0 ? (y<0?"div":"acc") : (y<0?"ass":"con");
   if(x===0&&y===0)key="acc";
   var T=TYPES[key];
+  finalType=T.name;
   function cell(k,col){var t=TYPES[k];return '<div class="'+(key===k?'me':'')+'" style="background:'+t.t+';color:'+t.c+'">'+t.name+'</div>'}
   var h='<section class="hero" style="padding-bottom:24px"><span class="badge" style="background:var(--card);color:'+T.c+'">나의 학습 유형</span>'+
   '<h1 class="rt" style="color:'+T.c+'">'+T.name+'</h1><div style="color:var(--sub);font-size:.92rem;margin:0 0 12px">'+T.modes+'</div>'+
@@ -267,8 +319,8 @@ function result(){
   '<p class="note" id="saveStatus" role="status" aria-live="polite">제출 시간과 학습 유형을 익명으로 저장하고 있어요. 이름과 학번은 수집하지 않아요.</p>'+
   '<button class="btn ghost block" id="re">다시 해 보기</button>';
   app.innerHTML=h; window.scrollTo(0,0);
-  saveResult(T.name);
   document.getElementById("re").onclick=start;
+  var surveyBtn=document.createElement("button");surveyBtn.className="btn block";surveyBtn.style.marginTop="12px";surveyBtn.textContent="결과 확인 완료 · 테스트 후 설문하기 →";surveyBtn.onclick=function(){postSurvey();window.scrollTo(0,0)};app.appendChild(surveyBtn);
 }
 start();
 </script>
