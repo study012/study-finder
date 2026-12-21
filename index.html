@@ -317,9 +317,7 @@ function result(){
   more(key)+
   '<p class="note" style="margin-bottom:10px">내 유형이 하나로 딱 정해지는 건 아니에요. 다른 유형의 방법도 섞어 쓰면 더 좋아요.</p>'+
   '<p class="note" id="saveStatus" role="status" aria-live="polite">제출 시간과 학습 유형을 익명으로 저장하고 있어요. 이름과 학번은 수집하지 않아요.</p>'+
-  '<button class="btn ghost block" id="re">다시 해 보기</button>';
   app.innerHTML=h; window.scrollTo(0,0);
-  document.getElementById("re").onclick=start;
   var surveyBtn=document.createElement("button");surveyBtn.className="btn block";surveyBtn.style.marginTop="12px";surveyBtn.textContent="결과 확인 완료 · 테스트 후 설문하기 →";surveyBtn.onclick=function(){postSurvey();window.scrollTo(0,0)};app.appendChild(surveyBtn);
 }
 start();
