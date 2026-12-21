@@ -144,39 +144,54 @@ var PRE_Q=[
  ["평소 공부할 때 주로 어떤 방법을 사용하나요?",["반복해서 읽기","손으로 직접 쓰기","소리 내어 읽기","그림이나 도표 활용하기","기타"]],
  ["공부하거나 암기할 때 가장 어려운 점은 무엇인가요?",["공부한 내용이 잘 기억나지 않는다","암기하는 데 시간이 오래 걸린다","자신에게 맞는 공부 방법을 모르겠다","집중력이 부족하다","기타"]],
  ["두문자 암기법, 청킹과 같은 암기 방법을 알고 있나요?",["알고 있으며 사용해 본 적이 있다","들어본 적은 있지만 사용해 본 적은 없다","전혀 들어본 적이 없다"]],
- ["자신에게 맞는 학습 방법을 알고 있다고 생각하나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
- ["학습 성향에 맞는 암기 방법을 추천받으면 도움이 될까요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]]
+ ["자신에게 맞는 학습 방법을 알고 있다고 생각하나요?",["매우 그렇다","그렇다","그렇지 않다","전혀 그렇지 않다"]],
+ ["학습 성향에 맞는 암기 방법을 추천받으면 도움이 될까요?",["매우 그렇다","그렇다","그렇지 않다","전혀 그렇지 않다"]]
 ];
 var POST_Q=[
- ["학습자 유형을 파악하는 것이 유익했나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
- ["테스트 결과가 평소 학습 습관과 일치하나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
- ["추천된 암기 방법이 공부에 도움이 될 것 같나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]],
- ["앞으로 추천받은 암기 방법을 활용할 의향이 있나요?",["매우 그렇다","그렇다","보통이다","그렇지 않다","전혀 그렇지 않다"]]
+ ["학습자 유형을 파악하는 것이 유익했나요?",["매우 그렇다","그렇다","그렇지 않다","전혀 그렇지 않다"]],
+ ["테스트 결과가 평소 학습 습관과 일치하나요?",["매우 그렇다","그렇다","그렇지 않다","전혀 그렇지 않다"]],
+ ["추천된 암기 방법이 공부에 도움이 될 것 같나요?",["매우 그렇다","그렇다","그렇지 않다","전혀 그렇지 않다"]],
+ ["앞으로 추천받은 암기 방법을 활용할 의향이 있나요?",["매우 그렇다","그렇다","그렇지 않다","전혀 그렇지 않다"]]
 ];
-var preAnswers=[], postAnswers=[], postFeedback="", finalType="";
-function renderSurvey(title,desc,questions,answers,prefix){
+var preAnswers=[], postAnswers=[], preOtherTexts=[], postOtherTexts=[], postFeedback="", finalType="";
+function renderSurvey(title,desc,questions,answers,prefix,otherTexts){
  var h='<section class="hero"><div class="eyebrow">STUDY FINDER SURVEY</div><h1>'+title+'</h1><p class="lead">'+desc+'</p></section><section class="card">';
  questions.forEach(function(q,i){
   h+='<div style="margin:18px 0"><h2 class="q" style="font-size:1.12rem">'+(i+1)+'. '+q[0]+'</h2>';
   q[1].forEach(function(v,j){h+='<label class="opt'+(answers[i]===j?' on':'')+'"><input type="radio" name="'+prefix+i+'" value="'+j+'"'+(answers[i]===j?' checked':'')+'>'+v+'</label>'});
+  if(q[1][answers[i]]==="기타"){
+   h+='<textarea id="'+prefix+'Other'+i+'" rows="3" maxlength="500" style="width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:var(--card);color:var(--ink)" placeholder="기타 내용을 직접 입력해 주세요.">'+esc(otherTexts[i]||"")+'</textarea>';
+  }
   h+='</div>';
  });
  return h+'</section>';
 }
 function preSurvey(){
  function draw(){
-  app.innerHTML=renderSurvey("테스트 전 설문","평소 공부 습관과 암기 방법에 대한 생각을 알아보는 설문이에요.",PRE_Q,preAnswers,"pre")+'<button class="btn block" id="preNext">설문 제출하고 테스트 시작하기 →</button>';
-  PRE_Q.forEach(function(q,i){app.querySelectorAll('input[name="pre'+i+'"]').forEach(function(el){el.onchange=function(){preAnswers[i]=+this.value;draw()}})});
-  document.getElementById("preNext").onclick=function(){if(preAnswers.length!==PRE_Q.length||preAnswers.some(function(v){return v===undefined})){alert("모든 질문에 답해 주세요.");return}cur=0;ask();window.scrollTo(0,0)};
+  app.innerHTML=renderSurvey("테스트 전 설문","평소 공부 습관과 암기 방법에 대한 생각을 알아보는 설문이에요.",PRE_Q,preAnswers,"pre",preOtherTexts)+'<button class="btn block" id="preNext">설문 제출하고 테스트 시작하기 →</button>';
+  PRE_Q.forEach(function(q,i){
+   app.querySelectorAll('input[name="pre'+i+'"]').forEach(function(el){el.onchange=function(){preAnswers[i]=+this.value;draw()}});
+   var other=document.getElementById("preOther"+i);
+   if(other)other.oninput=function(){preOtherTexts[i]=this.value};
+  });
+  document.getElementById("preNext").onclick=function(){
+   if(preAnswers.length!==PRE_Q.length||preAnswers.some(function(v){return v===undefined})){alert("모든 질문에 답해 주세요.");return}
+   if(PRE_Q.some(function(q,i){return q[1][preAnswers[i]]==="기타"&&!String(preOtherTexts[i]||"").trim()})){alert("기타를 선택한 문항에는 내용을 입력해 주세요.");return}
+   cur=0;ask();window.scrollTo(0,0)
+  };
  }
  draw();
 }
 function postSurvey(){
  function draw(){
-  app.innerHTML=renderSurvey("테스트 후 설문","테스트 결과와 추천된 암기 방법에 대한 생각을 알려 주세요.",POST_Q,postAnswers,"post")+
+  app.innerHTML=renderSurvey("테스트 후 설문","테스트 결과와 추천된 암기 방법에 대한 생각을 알려 주세요.",POST_Q,postAnswers,"post",postOtherTexts)+
   '<section class="card"><h2 class="q" style="font-size:1.12rem">5. 새롭게 알게 된 점이나 느낀 점을 자유롭게 작성해 주세요.</h2><textarea id="postFeedback" rows="4" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:var(--card);color:var(--ink)" placeholder="자유롭게 작성해 주세요.">'+esc(postFeedback)+'</textarea></section><button class="btn block" id="submitSurvey">설문 제출 완료</button>';
   document.getElementById("postFeedback").oninput=function(){postFeedback=this.value};
-  POST_Q.forEach(function(q,i){app.querySelectorAll('input[name="post'+i+'"]').forEach(function(el){el.onchange=function(){postAnswers[i]=+this.value;draw()}})});
+  POST_Q.forEach(function(q,i){
+   app.querySelectorAll('input[name="post'+i+'"]').forEach(function(el){el.onchange=function(){postAnswers[i]=+this.value;draw()}});
+   var other=document.getElementById("postOther"+i);
+   if(other)other.oninput=function(){postOtherTexts[i]=this.value};
+  });
   document.getElementById("submitSurvey").onclick=function(){
    if(postAnswers.length!==POST_Q.length||postAnswers.some(function(v){return v===undefined})){alert("모든 질문에 답해 주세요.");return}
    saveResult(finalType);
@@ -215,8 +230,8 @@ function saveResult(typeName){
   body.append("grade", participant.grade);
   body.append("class", participant.classroom);
   body.append("number", participant.number);
-  PRE_Q.forEach(function(q,i){body.append("pre_q"+(i+1),q[1][preAnswers[i]]||"")});
-  POST_Q.forEach(function(q,i){body.append("post_q"+(i+1),q[1][postAnswers[i]]||"")});
+  PRE_Q.forEach(function(q,i){body.append("pre_q"+(i+1),surveyAnswerText(q,preAnswers[i],preOtherTexts[i]))});
+  POST_Q.forEach(function(q,i){body.append("post_q"+(i+1),surveyAnswerText(q,postAnswers[i],postOtherTexts[i]))});
   body.append("post_feedback",postFeedback);
 
   fetch(SAVE_ENDPOINT, {
@@ -231,6 +246,10 @@ function saveResult(typeName){
     var status = document.getElementById("saveStatus");
     if(status) status.textContent = "응답 전송에 실패했을 수 있어요. 인터넷 연결을 확인한 뒤 다시 제출해 주세요.";
   });
+}
+function surveyAnswerText(q,index,otherText){
+ var choice=q[1][index]||"";
+ return choice==="기타" ? "기타: "+String(otherText||"").trim() : choice;
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
@@ -285,15 +304,24 @@ function start(){
   '<div class="steps"><div class="step"><b>① 편하게 읽기</b><span>정답은 없어요</span></div>'+
   '<div class="step"><b>② 가까운 답 고르기</b><span>평소의 나를 기준으로</span></div>'+
   '<div class="step"><b>③ 결과 확인하기</b><span>유형과 암기법 안내</span></div></div>'+
-  '<div class="field-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">'+
+  '<div class="field-grid" style="display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0">'+
   '<label style="display:block">이름<input id="pName" type="text" autocomplete="name" maxlength="30" placeholder="이름" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
-  '<label style="display:block">학년<input id="pGrade" type="number" min="1" max="3" inputmode="numeric" placeholder="예: 1" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
-  '<label style="display:block">반<input id="pClass" type="number" min="1" max="30" inputmode="numeric" placeholder="예: 3" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
-  '<label style="display:block">번호<input id="pNumber" type="number" min="1" max="50" inputmode="numeric" placeholder="예: 12" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
+  '<label style="display:block">학년 · 반 · 번호<input id="pStudentInfo" type="text" maxlength="30" placeholder="예: 1학년 3반 12번" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
   '</div><p class="note">입력한 정보는 간식 배부 및 설문 응답 확인을 위해 사용돼요. 필요한 정보만 정확히 입력해 주세요.</p>'+
   '<button class="btn" id="go">설문 시작하기 →</button></section>'+
   '<p class="note">콜브(Kolb)의 경험학습 이론을 바탕으로 만든 간단한 검사예요. 정식 진단이 아니라 공부 방법을 찾는 데 참고하는 용도예요.</p>';
-  document.getElementById("go").onclick=function(){var n=document.getElementById("pName").value.trim(),g=document.getElementById("pGrade").value,c=document.getElementById("pClass").value,no=document.getElementById("pNumber").value;if(!n||!g||!c||!no){alert("이름, 학년, 반, 번호를 모두 입력해 주세요.");return}participant={name:n,grade:g,classroom:c,number:no};ans=[];preAnswers=[];postAnswers=[];postFeedback="";cur=0;resultSent=false;order=Q.map(function(){return shuffle([0,1,2,3])});preSurvey();window.scrollTo(0,0)};
+  document.getElementById("go").onclick=function(){
+   var n=document.getElementById("pName").value.trim();
+   var info=document.getElementById("pStudentInfo").value.trim();
+   var parts=info.match(/\d+/g);
+   if(!n||!parts||parts.length!==3){alert("이름과 학년·반·번호를 모두 입력해 주세요. 예: 1학년 3반 12번");return}
+   var g=Number(parts[0]),c=Number(parts[1]),no=Number(parts[2]);
+   if(g<1||g>3||c<1||c>30||no<1||no>50){alert("학년은 1~3, 반은 1~30, 번호는 1~50 사이로 입력해 주세요.");return}
+   participant={name:n,grade:String(g),classroom:String(c),number:String(no)};
+   ans=[];preAnswers=[];postAnswers=[];preOtherTexts=[];postOtherTexts=[];postFeedback="";cur=0;resultSent=false;
+   order=Q.map(function(){return shuffle([0,1,2,3])});
+   preSurvey();window.scrollTo(0,0)
+  };
 }
 function ask(){
   var q=Q[cur], o=order[cur];
