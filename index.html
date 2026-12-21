@@ -201,6 +201,7 @@ var Q=[
 ];
 var MN=["구체적 경험","반성적 성찰","추상적 개념화","능동적 실험"];
 var app=document.getElementById("app"), ans=[], cur=0, order=[];
+var participant = {name:"", grade:"", classroom:"", number:""};
 var resultSent = false;
 var SAVE_ENDPOINT = "https://script.google.com/macros/s/AKfycbwWahFCH41vHSMuAfbSSVZlY46_kO93tfuiXp6cFIJGsVbdXYAZBPUUC3KREoH3_wlE/exec";
 
@@ -209,7 +210,7 @@ function saveResult(typeName){
   resultSent = true;
 
   var body = new URLSearchParams();
-  body.append("type", typeName);
+  body.append("type", typeName);\n  body.append("name", participant.name);\n  body.append("grade", participant.grade);\n  body.append("class", participant.classroom);\n  body.append("number", participant.number);
   PRE_Q.forEach(function(q,i){body.append("pre_q"+(i+1),q[1][preAnswers[i]]||"")});
   POST_Q.forEach(function(q,i){body.append("post_q"+(i+1),q[1][postAnswers[i]]||"")});
   body.append("post_feedback",postFeedback);
@@ -280,9 +281,15 @@ function start(){
   '<div class="steps"><div class="step"><b>① 편하게 읽기</b><span>정답은 없어요</span></div>'+
   '<div class="step"><b>② 가까운 답 고르기</b><span>평소의 나를 기준으로</span></div>'+
   '<div class="step"><b>③ 결과 확인하기</b><span>유형과 암기법 안내</span></div></div>'+
+  '<div class="field-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">'+
+  '<label style="display:block">이름<input id="pName" type="text" autocomplete="name" maxlength="30" placeholder="이름" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
+  '<label style="display:block">학년<input id="pGrade" type="number" min="1" max="3" inputmode="numeric" placeholder="예: 1" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
+  '<label style="display:block">반<input id="pClass" type="number" min="1" max="30" inputmode="numeric" placeholder="예: 3" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
+  '<label style="display:block">번호<input id="pNumber" type="number" min="1" max="50" inputmode="numeric" placeholder="예: 12" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
+  '</div><p class="note">입력한 정보는 간식 배부 및 설문 응답 확인을 위해 사용돼요. 필요한 정보만 정확히 입력해 주세요.</p>'+
   '<button class="btn" id="go">설문 시작하기 →</button></section>'+
   '<p class="note">콜브(Kolb)의 경험학습 이론을 바탕으로 만든 간단한 검사예요. 정식 진단이 아니라 공부 방법을 찾는 데 참고하는 용도예요.</p>';
-  document.getElementById("go").onclick=function(){ans=[];preAnswers=[];postAnswers=[];postFeedback="";cur=0;resultSent=false;order=Q.map(function(){return shuffle([0,1,2,3])});preSurvey();window.scrollTo(0,0)};
+  document.getElementById("go").onclick=function(){var n=document.getElementById("pName").value.trim(),g=document.getElementById("pGrade").value,c=document.getElementById("pClass").value,no=document.getElementById("pNumber").value;if(!n||!g||!c||!no){alert("이름, 학년, 반, 번호를 모두 입력해 주세요.");return}participant={name:n,grade:g,classroom:c,number:no};ans=[];preAnswers=[];postAnswers=[];postFeedback="";cur=0;resultSent=false;order=Q.map(function(){return shuffle([0,1,2,3])});preSurvey();window.scrollTo(0,0)};
 }
 function ask(){
   var q=Q[cur], o=order[cur];
@@ -316,7 +323,7 @@ function result(){
   '<div class="ex">'+T.ex+'</div></section>'+
   more(key)+
   '<p class="note" style="margin-bottom:10px">내 유형이 하나로 딱 정해지는 건 아니에요. 다른 유형의 방법도 섞어 쓰면 더 좋아요.</p>'+
-  '<p class="note" id="saveStatus" role="status" aria-live="polite">제출 시간과 학습 유형을 익명으로 저장하고 있어요. 이름과 학번은 수집하지 않아요.</p>'+
+  '<p class="note" id="saveStatus" role="status" aria-live="polite">입력한 이름·학년·반·번호와 설문 응답을 전송하고 있어요.</p>'+
   app.innerHTML=h; window.scrollTo(0,0);
   var surveyBtn=document.createElement("button");surveyBtn.className="btn block";surveyBtn.style.marginTop="12px";surveyBtn.textContent="결과 확인 완료 · 테스트 후 설문하기 →";surveyBtn.onclick=function(){postSurvey();window.scrollTo(0,0)};app.appendChild(surveyBtn);
 }
