@@ -210,7 +210,11 @@ function saveResult(typeName){
   resultSent = true;
 
   var body = new URLSearchParams();
-  body.append("type", typeName);\n  body.append("name", participant.name);\n  body.append("grade", participant.grade);\n  body.append("class", participant.classroom);\n  body.append("number", participant.number);
+  body.append("type", typeName);
+  body.append("name", participant.name);
+  body.append("grade", participant.grade);
+  body.append("class", participant.classroom);
+  body.append("number", participant.number);
   PRE_Q.forEach(function(q,i){body.append("pre_q"+(i+1),q[1][preAnswers[i]]||"")});
   POST_Q.forEach(function(q,i){body.append("post_q"+(i+1),q[1][postAnswers[i]]||"")});
   body.append("post_feedback",postFeedback);
