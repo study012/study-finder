@@ -306,17 +306,16 @@ function start(){
   '<div class="step"><b>③ 결과 확인하기</b><span>유형과 암기법 안내</span></div></div>'+
   '<div class="field-grid" style="display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0">'+
   '<label style="display:block">이름<input id="pName" type="text" autocomplete="name" maxlength="30" placeholder="이름" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
-  '<label style="display:block">학년 · 반 · 번호<input id="pStudentInfo" type="text" maxlength="30" placeholder="예: 1학년 3반 12번" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
+  '<label style="display:block">학번<input id="pStudentInfo" type="text" inputmode="numeric" maxlength="5" placeholder="예: 10424" style="display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit"></label>'+
   '</div><p class="note">입력한 정보는 간식 배부 및 설문 응답 확인을 위해 사용돼요. 필요한 정보만 정확히 입력해 주세요.</p>'+
   '<button class="btn" id="go">설문 시작하기 →</button></section>'+
   '<p class="note">콜브(Kolb)의 경험학습 이론을 바탕으로 만든 간단한 검사예요. 정식 진단이 아니라 공부 방법을 찾는 데 참고하는 용도예요.</p>';
   document.getElementById("go").onclick=function(){
    var n=document.getElementById("pName").value.trim();
    var info=document.getElementById("pStudentInfo").value.trim();
-   var parts=info.match(/\d+/g);
-   if(!n||!parts||parts.length!==3){alert("이름과 학년·반·번호를 모두 입력해 주세요. 예: 1학년 3반 12번");return}
-   var g=Number(parts[0]),c=Number(parts[1]),no=Number(parts[2]);
-   if(g<1||g>3||c<1||c>30||no<1||no>50){alert("학년은 1~3, 반은 1~30, 번호는 1~50 사이로 입력해 주세요.");return}
+   if(!n||!/^\d{5}$/.test(info)){alert("이름과 5자리 학번을 입력해 주세요. 예: 10424");return}
+   var g=Number(info.charAt(0)),c=Number(info.slice(1,3)),no=Number(info.slice(3,5));
+   if(g<1||g>3||c<1||c>30||no<1||no>50){alert("학번을 확인해 주세요. 예: 10424 (1학년 04반 24번)");return}
    participant={name:n,grade:String(g),classroom:String(c),number:String(no)};
    ans=[];preAnswers=[];postAnswers=[];preOtherTexts=[];postOtherTexts=[];postFeedback="";cur=0;resultSent=false;
    order=Q.map(function(){return shuffle([0,1,2,3])});
